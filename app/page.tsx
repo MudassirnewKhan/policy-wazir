@@ -1,192 +1,490 @@
-import React from 'react';
+'use client';
+
+import React, { useState, FormEvent } from 'react';
+import Link from 'next/link';
+
+interface PolicyCategory {
+  id: string;
+  title: string;
+  subtitle: string;
+  badge?: string;
+  icon: string;
+  startingPrice: string;
+}
+
+const CATEGORIES: PolicyCategory[] = [
+  {
+    id: 'health',
+    title: 'Health Insurance',
+    subtitle: '100% Cashless at 14,000+ Hospitals',
+    badge: 'Upto 25% Online Discount',
+    icon: '🏥',
+    startingPrice: '₹390/month*',
+  },
+  {
+    id: 'term-life',
+    title: 'Term Life Insurance',
+    subtitle: '₹1 Cr Life Cover + Critical Illness',
+    badge: 'Save Tax u/s 80C',
+    icon: '🛡️',
+    startingPrice: '₹470/month*',
+  },
+  {
+    id: 'car',
+    title: 'Car Insurance',
+    subtitle: 'Instant Paperless Policy in 2 Mins',
+    badge: 'Zero Dep Available',
+    icon: '🚗',
+    startingPrice: '₹2,094/year*',
+  },
+  {
+    id: 'two-wheeler',
+    title: '2 Wheeler Insurance',
+    subtitle: 'Third Party & Comprehensive Plans',
+    badge: 'Instant Renewal',
+    icon: '🛵',
+    startingPrice: '₹538/year*',
+  },
+  {
+    id: 'family-floater',
+    title: 'Family Health Plan',
+    subtitle: 'Cover Parents, Spouse & Kids',
+    badge: 'Maternity Cover',
+    icon: '👨‍👩‍👧‍👦',
+    startingPrice: '₹750/month*',
+  },
+  {
+    id: 'travel',
+    title: 'Travel Insurance',
+    subtitle: 'Schengen & Worldwide Medical Cover',
+    badge: 'Covid-19 Covered',
+    icon: '✈️',
+    startingPrice: '₹45/day*',
+  },
+];
 
 export default function PolicyWazirLanding() {
+  const [selectedCategory, setSelectedCategory] = useState<string>('Health Insurance');
+  const [formStatus, setFormStatus] = useState<string | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
+
+  const handleCategorySelect = (categoryTitle: string) => {
+    setSelectedCategory(categoryTitle);
+    const contactSection = document.getElementById('get-quotes');
+    if (contactSection) {
+      contactSection.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setLoading(true);
+    setFormStatus(null);
+
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+
+    const payload = {
+      name: formData.get('name') as string,
+      email: formData.get('email') as string,
+      phone: formData.get('phone') as string,
+      policyType: selectedCategory,
+      city: formData.get('city') as string,
+      sumInsured: formData.get('sumInsured') as string,
+      message: (formData.get('message') as string) || `Interested in ${selectedCategory}`,
+    };
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.ok) {
+        setFormStatus('SUCCESS');
+        form.reset();
+      } else {
+        setFormStatus('ERROR');
+      }
+    } catch {
+      setFormStatus('ERROR');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans scroll-smooth">
-      
-      {/* 1. NAVBAR */}
-      <nav className="bg-white shadow-sm border-b sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16 items-center">
-            {/* Brand */}
-            <div className="flex-shrink-0 flex items-center">
-              <span className="text-2xl font-extrabold text-blue-700 tracking-tight">Policy Wazir</span>
+    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased">
+      {/* 1. TOP NOTICE / TRUST HEADER */}
+      <div className="bg-blue-900 text-white text-xs py-1.5 px-4 text-center tracking-wide font-medium flex justify-center items-center gap-2">
+        <span className="bg-emerald-500 text-white text-[10px] uppercase font-bold px-2 py-0.5 rounded-full">
+          Verified
+        </span>
+        <span>IRDAI Compliant Aggregator • 99.2% Claim Settlement Ratio • 100% Spam-Free Guarantee</span>
+      </div>
+
+      {/* 2. NAVBAR */}
+      <header className="bg-white sticky top-0 z-50 border-b border-slate-200/80 backdrop-blur-md shadow-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2">
+            <div className="w-10 h-10 rounded-xl bg-blue-700 flex items-center justify-center text-white font-black text-xl shadow-md shadow-blue-700/20">
+              PW
             </div>
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex space-x-8">
-              <a href="#home" className="text-gray-700 hover:text-blue-700 font-medium transition">Home</a>
-              <a href="#about" className="text-gray-700 hover:text-blue-700 font-medium transition">About</a>
-              <a href="#services" className="text-gray-700 hover:text-blue-700 font-medium transition">Services</a>
-              <a href="#contact" className="text-gray-700 hover:text-blue-700 font-medium transition">Contact Us</a>
+            <div>
+              <span className="text-2xl font-black tracking-tight text-slate-900">
+                Policy<span className="text-blue-700">Wazir</span>
+              </span>
+              <span className="block text-[10px] uppercase tracking-wider font-semibold text-slate-400 -mt-1">
+                Insurance Ki Sahi Salah
+              </span>
             </div>
-            {/* Mobile Menu Button */}
-            <div className="md:hidden flex items-center">
-              <button className="text-gray-500 hover:text-gray-700 focus:outline-none">
-                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-              </button>
-            </div>
+          </Link>
+
+          <nav className="hidden md:flex items-center space-x-8 text-sm font-semibold text-slate-700">
+            <Link href="/#insurance-plans" className="hover:text-blue-700 transition cursor-pointer">Insurance Plans</Link>
+            <Link href="/#claim-support" className="hover:text-blue-700 transition cursor-pointer">Claim 24x7</Link>
+            <Link href="/about" className="hover:text-blue-700 transition cursor-pointer">About Us</Link>
+            <Link href="/contact" className="hover:text-blue-700 transition cursor-pointer">Support</Link>
+          </nav>
+
+          <div className="flex items-center gap-3">
+            <a
+              href="tel:+919651725182"
+              className="hidden lg:flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 hover:text-blue-700 px-3.5 py-2 rounded-lg border border-slate-200 transition"
+            >
+              📞 <span>+91 96517 25182</span>
+            </a>
+            <Link
+              href="/#get-quotes"
+              className="bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition shadow-sm shadow-blue-700/30 cursor-pointer"
+            >
+              Compare Quotes
+            </Link>
           </div>
         </div>
-      </nav>
+      </header>
 
-      <main className="flex-grow">
-        
-        {/* 2. HERO SECTION (Smart & Tech-Driven) */}
-        <section id="home" className="bg-blue-700 text-white py-24 px-4 text-center">
-          <div className="max-w-4xl mx-auto">
-            <h1 className="text-5xl md:text-6xl font-extrabold mb-6 leading-tight">
-              Smart Insurance, Simplified.
+      <main>
+        {/* 3. HERO & SEARCH SECTION */}
+        <section className="bg-linear-to-b from-blue-50 via-white to-slate-50 pt-14 pb-20 px-4">
+          <div className="max-w-7xl mx-auto text-center">
+            <div className="inline-flex items-center gap-2 bg-blue-100/80 border border-blue-200 text-blue-800 px-4 py-1.5 rounded-full text-xs font-bold mb-6">
+              🇮🇳 India&apos;s Trusted Insurance Comparison Portal
+            </div>
+
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight max-w-4xl mx-auto leading-tight">
+              Compare 50+ Insurers. <br />
+              <span className="text-blue-700">Save up to 40%</span> on Premium.
             </h1>
-            <p className="text-xl md:text-2xl mb-10 text-blue-100 leading-relaxed">
-              Our intelligent platform analyzes thousands of policies to find the exact coverage you need—without the hidden fees, spam calls, or agent bias.
+
+            <p className="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto mt-4 mb-12">
+              Unbiased algorithms, zero telemarketer harassment, and 1-on-1 dedicated claim settlement assistance across India.
             </p>
-            <button className="bg-white text-blue-700 px-8 py-4 rounded-full font-bold text-lg hover:bg-blue-50 transition shadow-lg">
-              Find Your Match
-            </button>
+
+            {/* 4. PRODUCT CARDS GRID */}
+            <div id="insurance-plans" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto text-left">
+              {CATEGORIES.map((category) => (
+                <div
+                  key={category.id}
+                  onClick={() => handleCategorySelect(category.title)}
+                  className={`group relative p-6 bg-white rounded-2xl border-2 transition-all cursor-pointer shadow-xs hover:shadow-xl hover:-translate-y-1 ${
+                    selectedCategory === category.title
+                      ? 'border-blue-600 ring-2 ring-blue-600/20 shadow-lg'
+                      : 'border-slate-100 hover:border-blue-200'
+                  }`}
+                >
+                  {category.badge && (
+                    <span className="absolute -top-3 right-5 bg-amber-500 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow-xs">
+                      {category.badge}
+                    </span>
+                  )}
+
+                  <div className="flex items-start justify-between">
+                    <div className="text-4xl bg-slate-50 group-hover:bg-blue-50 w-14 h-14 rounded-xl flex items-center justify-center transition border border-slate-100">
+                      {category.icon}
+                    </div>
+                    <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md">
+                      Starts @ {category.startingPrice}
+                    </span>
+                  </div>
+
+                  <h3 className="text-xl font-bold text-slate-900 mt-5 group-hover:text-blue-700 transition">
+                    {category.title}
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                    {category.subtitle}
+                  </p>
+
+                  <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-blue-700">
+                    <span>View Instant Quotes</span>
+                    <span className="group-hover:translate-x-1 transition-transform">→</span>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 
-        {/* 3. COLLABORATORS "ZIP LINE" (Auto-scrolling marquee) */}
-        <section className="bg-white py-8 border-b border-gray-200 overflow-hidden flex flex-col items-center">
-          <p className="text-sm text-gray-500 font-semibold uppercase tracking-wider mb-6">
-            Proudly Collaborating With
-          </p>
-          <div className="w-full inline-flex flex-nowrap overflow-hidden [mask-image:_linear-gradient(to_right,transparent_0,_black_128px,_black_calc(100%-128px),transparent_100%)]">
-            <ul className="flex items-center justify-center md:justify-start [&_li]:mx-8 [&_img]:max-w-none animate-infinite-scroll">
-              <li className="font-bold text-2xl text-gray-400">HDFC Life</li>
-              <li className="font-bold text-2xl text-gray-400">ICICI Prudential</li>
-              <li className="font-bold text-2xl text-gray-400">Axis Bank</li>
-              <li className="font-bold text-2xl text-gray-400">Max Life</li>
-              <li className="font-bold text-2xl text-gray-400">SBI General</li>
-              {/* Duplicated for infinite scroll effect */}
-              <li className="font-bold text-2xl text-gray-400" aria-hidden="true">HDFC Life</li>
-              <li className="font-bold text-2xl text-gray-400" aria-hidden="true">ICICI Prudential</li>
-              <li className="font-bold text-2xl text-gray-400" aria-hidden="true">Axis Bank</li>
-              <li className="font-bold text-2xl text-gray-400" aria-hidden="true">Max Life</li>
-              <li className="font-bold text-2xl text-gray-400" aria-hidden="true">SBI General</li>
-            </ul>
-          </div>
-        </section>
-
-        {/* 4. ABOUT & SERVICES */}
-        <section id="services" className="py-24 px-4 max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Why Choose Policy Wazir?</h2>
-            <p className="text-gray-600 max-w-2xl mx-auto text-lg">
-              We leverage data to bring complete transparency to your insurance buying journey.
+        {/* 5. TRUSTED INSURER MARQUEE */}
+        <section className="bg-white py-12 border-y border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 text-center">
+            <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-8">
+              Quotes compared across top Indian IRDAI-registered insurers
             </p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-100 text-center">
-              <div className="w-14 h-14 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center mx-auto mb-6 text-2xl font-bold">1</div>
-              <h3 className="text-xl font-bold mb-3">Unbiased Comparisons</h3>
-              <p className="text-gray-600">Compare quotes side-by-side. We show you the exact premiums, coverages, and hidden clauses.</p>
-            </div>
-            <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-100 text-center">
-              <div className="w-14 h-14 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center mx-auto mb-6 text-2xl font-bold">2</div>
-              <h3 className="text-xl font-bold mb-3">AI-Powered Matching</h3>
-              <p className="text-gray-600">Our engine maps your demographic profile to the policies that actually cover your unique risks.</p>
-            </div>
-            <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-100 text-center">
-              <div className="w-14 h-14 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center mx-auto mb-6 text-2xl font-bold">3</div>
-              <h3 className="text-xl font-bold mb-3">Zero Spam Calls</h3>
-              <p className="text-gray-600">Your data stays with us until you are ready to buy. No aggressive agents calling you during dinner.</p>
+            <div className="flex flex-wrap items-center justify-center gap-8 md:gap-14 opacity-75 grayscale hover:grayscale-0 transition-all duration-300">
+              <span className="font-black text-xl text-slate-700 tracking-tight">HDFC ERGO</span>
+              <span className="font-black text-xl text-slate-700 tracking-tight">ICICI Lombard</span>
+              <span className="font-black text-xl text-slate-700 tracking-tight">Star Health</span>
+              <span className="font-black text-xl text-slate-700 tracking-tight">Tata AIG</span>
+              <span className="font-black text-xl text-slate-700 tracking-tight">Care Insurance</span>
+              <span className="font-black text-xl text-slate-700 tracking-tight">Niva Bupa</span>
+              <span className="font-black text-xl text-slate-700 tracking-tight">Bajaj Allianz</span>
             </div>
           </div>
         </section>
 
-        {/* 5. CONTACT US FORM */}
-        <section id="contact" className="bg-gray-200 py-24 px-4">
-          <div className="max-w-3xl mx-auto">
-            <div className="text-center mb-10">
-              <h2 className="text-3xl font-bold text-gray-900">Get in Touch</h2>
-              <p className="text-gray-600 mt-2">Have a question? Our support team is here to help.</p>
+        {/* 6. 4 CORE METRICS */}
+        <section id="claim-support" className="py-20 px-4 bg-slate-900 text-white">
+          <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 text-center divide-y md:divide-y-0 md:divide-x divide-slate-800">
+            <div className="pt-4 md:pt-0">
+              <div className="text-4xl font-extrabold text-blue-400">14,200+</div>
+              <p className="text-sm text-slate-400 mt-2 font-medium">Cashless Hospital Network</p>
             </div>
-            
-            <form className="bg-white shadow-xl rounded-xl p-8 space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="pt-4 md:pt-0">
+              <div className="text-4xl font-extrabold text-emerald-400">99.2%</div>
+              <p className="text-sm text-slate-400 mt-2 font-medium">Claim Settlement Ratio</p>
+            </div>
+            <div className="pt-4 md:pt-0">
+              <div className="text-4xl font-extrabold text-amber-400">30 Mins</div>
+              <p className="text-sm text-slate-400 mt-2 font-medium">Emergency Cashless Approval</p>
+            </div>
+            <div className="pt-4 md:pt-0">
+              <div className="text-4xl font-extrabold text-indigo-400">0 Spam</div>
+              <p className="text-sm text-slate-400 mt-2 font-medium">100% Privacy Protected Numbers</p>
+            </div>
+          </div>
+        </section>
+
+        {/* 7. QUOTE & CRM SYNC FORM */}
+        <section id="get-quotes" className="py-20 px-4 bg-slate-100">
+          <div className="max-w-4xl mx-auto bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+            <div className="bg-linear-to-r from-blue-700 to-indigo-800 px-8 py-8 text-white">
+              <span className="bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                Instant Best Rate Finder
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black mt-3">
+                Get Customized Plans for {selectedCategory}
+              </h2>
+              <p className="text-blue-100 text-sm mt-1">
+                Enter your details to generate real-time comparisons directly synced with certified advisors.
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="p-8 sm:p-10 space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Full Name</label>
-                  <input 
-                    type="text" 
-                    className="w-full border-gray-300 rounded-lg shadow-sm border p-3 focus:ring-blue-500 focus:border-blue-500 outline-none transition" 
-                    placeholder="Mudassir Khan" 
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Selected Category
+                  </label>
+                  <select
+                    value={selectedCategory}
+                    onChange={(e) => setSelectedCategory(e.target.value)}
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3.5 text-sm font-semibold focus:ring-2 focus:ring-blue-600 focus:outline-none"
+                  >
+                    {CATEGORIES.map((c) => (
+                      <option key={c.id} value={c.title}>{c.title}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Sum Insured Preference
+                  </label>
+                  <select
+                    name="sumInsured"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3.5 text-sm font-semibold focus:ring-2 focus:ring-blue-600 focus:outline-none"
+                  >
+                    <option value="5 Lakhs">₹5 Lakhs (Standard)</option>
+                    <option value="10 Lakhs">₹10 Lakhs (Popular)</option>
+                    <option value="25 Lakhs">₹25 Lakhs (Comprehensive)</option>
+                    <option value="50 Lakhs - 1 Crore">₹50 Lakhs - ₹1 Crore (Super Saver)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    name="name"
+                    required
+                    placeholder="e.g. Rahul Sharma"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3.5 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none"
                   />
                 </div>
+
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
-                  <input 
-                    type="email" 
-                    className="w-full border-gray-300 rounded-lg shadow-sm border p-3 focus:ring-blue-500 focus:border-blue-500 outline-none transition" 
-                    placeholder="you@policywazir.com" 
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Mobile Number *
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3.5 top-3.5 text-sm font-bold text-slate-400">+91</span>
+                    <input
+                      type="tel"
+                      name="phone"
+                      required
+                      maxLength={10}
+                      placeholder="9876543210"
+                      className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-13 pr-4 py-3.5 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    City of Residence *
+                  </label>
+                  <input
+                    type="text"
+                    name="city"
+                    required
+                    placeholder="e.g. Delhi / Mumbai / Lucknow"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3.5 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none"
                   />
                 </div>
               </div>
+
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Your Message</label>
-                <textarea 
-                  rows={5} 
-                  className="w-full border-gray-300 rounded-lg shadow-sm border p-3 focus:ring-blue-500 focus:border-blue-500 outline-none transition" 
-                  placeholder="How can we help you today?"
-                ></textarea>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                  Email Address *
+                </label>
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  placeholder="name@example.com"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3.5 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none"
+                />
               </div>
-              <button 
-                type="button" 
-                className="w-full bg-blue-700 text-white font-bold py-4 rounded-lg hover:bg-blue-800 transition shadow-md"
+
+              <div className="flex items-start gap-2 pt-2">
+                <input
+                  type="checkbox"
+                  id="consent"
+                  defaultChecked
+                  required
+                  className="mt-1 w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-slate-300"
+                />
+                <label htmlFor="consent" className="text-xs text-slate-500 leading-relaxed">
+                  I agree to receive quotes and updates over WhatsApp/Email. PolicyWazir maintains strict zero-spam adherence.
+                </label>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base py-4 rounded-xl transition duration-200 shadow-md shadow-emerald-600/30 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
-                Send Message
+                {loading ? (
+                  <span>Checking Available Insurers...</span>
+                ) : (
+                  <span>⚡ Get Instant Quotes & Compare</span>
+                )}
               </button>
+
+              {formStatus === 'SUCCESS' && (
+                <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-sm font-medium flex items-center gap-3">
+                  <span className="text-xl">✅</span>
+                  <div>
+                    <strong className="block">Quote Request Submitted!</strong>
+                    Our licensed insurance specialist is compiling your comparison sheet.
+                  </div>
+                </div>
+              )}
+
+              {formStatus === 'ERROR' && (
+                <div className="p-4 bg-red-50 border border-red-200 text-red-800 rounded-xl text-sm font-medium flex items-center gap-3">
+                  <span className="text-xl">❌</span>
+                  <div>
+                    <strong className="block">Submission Failed</strong>
+                    Please check your network and contact details and try again.
+                  </div>
+                </div>
+              )}
             </form>
           </div>
         </section>
       </main>
 
-      {/* 6. FOOTER & REGULATORY DISCLAIMERS */}
-      <footer className="bg-slate-900 text-white py-12 text-center md:text-left">
-        <div className="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8">
-          
-          <div>
-            <h3 className="text-2xl font-bold mb-4 tracking-tight">Policy Wazir</h3>
-            <p className="text-gray-400 text-sm leading-relaxed pr-4">
-              Empowering consumers with transparent, data-driven insurance comparisons. Your future, secured seamlessly.
+      {/* 8. FOOTER WITH REGISTERED OFFICE & STATUTORY DISCLAIMER */}
+      <footer className="bg-slate-900 text-slate-400 text-xs py-14 border-t border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div className="space-y-3">
+              <span className="text-xl font-black text-white">Policy<span className="text-blue-500">Wazir</span></span>
+              <p className="text-slate-400 text-xs leading-relaxed">
+                India&apos;s transparent digital insurance portal helping families and businesses choose the right coverage without bias.
+              </p>
+            </div>
+            <div>
+              <h4 className="text-white font-bold mb-3 uppercase tracking-wider text-[11px]">Popular Products</h4>
+              <ul className="space-y-2">
+                <li><Link href="/#insurance-plans" className="hover:text-white transition">Health Insurance India</Link></li>
+                <li><Link href="/#insurance-plans" className="hover:text-white transition">Term Life Insurance ₹1 Cr</Link></li>
+                <li><Link href="/#insurance-plans" className="hover:text-white transition">Comprehensive Motor Cover</Link></li>
+                <li><Link href="/#insurance-plans" className="hover:text-white transition">Senior Citizen Plans</Link></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="text-white font-bold mb-3 uppercase tracking-wider text-[11px]">Company</h4>
+              <ul className="space-y-2">
+                <li><Link href="/about" className="hover:text-white transition">About Policy Wazir</Link></li>
+                <li><Link href="/contact" className="hover:text-white transition">Contact & Help Center</Link></li>
+                <li><a href="#" className="hover:text-white transition">Privacy Policy</a></li>
+                <li><a href="#" className="hover:text-white transition">Terms & Conditions</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="text-white font-bold mb-3 uppercase tracking-wider text-[11px]">Registered Office</h4>
+              <p className="text-slate-400 leading-relaxed space-y-1">
+                <span className="block font-semibold text-slate-200">Policy Wazir Technologies Pvt. Ltd.</span>
+                <span className="block">Delhi, India.</span>
+                <span className="block">
+                  Phone:{' '}
+                  <a href="tel:+919651725182" className="text-slate-200 hover:text-blue-400 font-semibold transition">
+                    +91 96517 25182
+                  </a>
+                </span>
+                <span className="block">
+                  Support:{' '}
+                  <a 
+                    href="https://mail.google.com/mail/?view=cm&fs=1&to=waquas@policywazir.com&su=Support%20Inquiry%20-%20PolicyWazir" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="text-blue-400 hover:text-blue-300 underline font-medium cursor-pointer"
+                  >
+                    support@policywazir.com
+                  </a>
+                </span>
+              </p>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-800 pt-6 text-[11px] leading-relaxed text-slate-500">
+            <p>
+              *Disclaimer: Insurance is the subject matter of solicitation. Standard terms and conditions apply as per IRDAI guidelines. Premiums shown are illustrative and depend on age, health history, city tier, and coverage selected.
+            </p>
+            <p className="mt-2 text-center text-slate-600">
+              &copy; {new Date().getFullYear()} Policy Wazir. All rights reserved.
             </p>
           </div>
-
-          <div>
-            <h4 className="font-bold mb-4">Quick Links</h4>
-            <div className="flex flex-col space-y-2 text-gray-400 text-sm">
-              <a href="#home" className="hover:text-white transition">Home</a>
-              <a href="#about" className="hover:text-white transition">About Us</a>
-              <a href="#services" className="hover:text-white transition">Compare Services</a>
-              <a href="#contact" className="hover:text-white transition">Contact Support</a>
-            </div>
-          </div>
-
-          <div>
-            <h4 className="font-bold mb-4">Contact</h4>
-            <div className="flex flex-col space-y-2 text-gray-400 text-sm">
-              <p>Email: hello@policywazir.com</p>
-              <p>Phone: +91 (XXX) XXX-XXXX</p>
-              <p>Location: Lucknow, UP, India</p>
-            </div>
-          </div>
-        </div>
-        
-        {/* Mandatory Regulatory Boilerplate */}
-        <div className="max-w-7xl mx-auto px-4 border-t border-gray-800 pt-8 mt-8 text-xs text-gray-500 text-center">
-          <p className="mb-2">
-            **Dummy Disclaimer:** Policy Wazir is a technology platform. Insurance is the subject matter of solicitation. 
-            For more details on risk factors, terms and conditions, please read the sales brochure carefully before concluding a sale.
-          </p>
-          <p>
-            &copy; {new Date().getFullYear()} Policy Wazir. All rights reserved. (Pending IRDAI Web Aggregator License)
-          </p>
         </div>
       </footer>
-      
     </div>
   );
 }
