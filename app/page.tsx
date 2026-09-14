@@ -67,6 +67,7 @@ export default function PolicyWazirLanding() {
   const [selectedCategory, setSelectedCategory] = useState<string>('Health Insurance');
   const [formStatus, setFormStatus] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
 
   const handleCategorySelect = (categoryTitle: string) => {
     setSelectedCategory(categoryTitle);
@@ -141,6 +142,7 @@ export default function PolicyWazirLanding() {
             </div>
           </Link>
 
+          {/* Desktop Nav */}
           <nav className="hidden md:flex items-center space-x-8 text-sm font-semibold text-slate-700">
             <Link href="/#insurance-plans" className="hover:text-blue-700 transition cursor-pointer">Insurance Plans</Link>
             <Link href="/#claim-support" className="hover:text-blue-700 transition cursor-pointer">Claim 24x7</Link>
@@ -148,21 +150,86 @@ export default function PolicyWazirLanding() {
             <Link href="/contact" className="hover:text-blue-700 transition cursor-pointer">Support</Link>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <a
               href="tel:+919651725182"
-              className="hidden lg:flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 hover:text-blue-700 px-3.5 py-2 rounded-lg border border-slate-200 transition"
+              className="hidden sm:flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 hover:text-blue-700 px-3.5 py-2 rounded-lg border border-slate-200 transition"
             >
               📞 <span>+91 96517 25182</span>
             </a>
             <Link
               href="/#get-quotes"
-              className="bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold px-5 py-2.5 rounded-xl transition shadow-sm shadow-blue-700/30 cursor-pointer"
+              className="bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl transition shadow-sm shadow-blue-700/30 cursor-pointer"
             >
               Compare Quotes
             </Link>
+
+            {/* Mobile Hamburger Toggle Button */}
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label="Toggle Menu"
+              className="md:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600 transition"
+            >
+              {isMobileMenuOpen ? (
+                <span className="text-2xl leading-none">✕</span>
+              ) : (
+                <span className="text-2xl leading-none">☰</span>
+              )}
+            </button>
           </div>
         </div>
+
+        {/* Mobile Dropdown Panel */}
+        {isMobileMenuOpen && (
+          <div className="md:hidden border-t border-slate-200 bg-white/95 backdrop-blur-md px-4 pt-3 pb-5 space-y-3 shadow-lg">
+            <Link
+              href="/#insurance-plans"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-800 hover:bg-blue-50 hover:text-blue-700 transition"
+            >
+              🏥 Insurance Plans
+            </Link>
+            <Link
+              href="/#claim-support"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-800 hover:bg-blue-50 hover:text-blue-700 transition"
+            >
+              🛡️ Claim 24x7 Assistance
+            </Link>
+            <Link
+              href="/about"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-800 hover:bg-blue-50 hover:text-blue-700 transition"
+            >
+              ℹ️ About Us
+            </Link>
+            <Link
+              href="/contact"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="block px-3 py-2 rounded-lg text-sm font-semibold text-slate-800 hover:bg-blue-50 hover:text-blue-700 transition"
+            >
+              💬 Support & Helpdesk
+            </Link>
+
+            <div className="pt-2 border-t border-slate-100 flex flex-col gap-2">
+              <a
+                href="tel:+919651725182"
+                className="flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-100 text-slate-800 font-bold text-xs rounded-xl border border-slate-200"
+              >
+                📞 Call: +91 96517 25182
+              </a>
+              <a
+                href="https://wa.me/919651725182"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-2 py-2.5 px-4 bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-xs"
+              >
+                💬 WhatsApp 24x7 Claim Support
+              </a>
+            </div>
+          </div>
+        )}
       </header>
 
       <main>
@@ -421,7 +488,7 @@ export default function PolicyWazirLanding() {
         </section>
       </main>
 
-      {/* 8. FOOTER WITH REGISTERED OFFICE & STATUTORY DISCLAIMER */}
+      {/* 8. FOOTER */}
       <footer className="bg-slate-900 text-slate-400 text-xs py-14 border-t border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
